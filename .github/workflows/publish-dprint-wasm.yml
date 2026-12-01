@@ -62,8 +62,20 @@ jobs:
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
         run: |
           set -euo pipefail
-          TAG="${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # Versionary pushes the tag before creating the GitHub release.
+            attempts=0
+            until gh release view "$TAG" >/dev/null 2>&1; do
+              attempts=$((attempts + 1))
+              if (( attempts >= 12 )); then
+                echo "::error::Release $TAG did not become available"
+                exit 1
+              fi
+              sleep 5
+            done
+          fi
           gh release upload --clobber "$TAG" \
             dist/plugin.wasm dist/plugin.wasm.sha256 dist/schema.json
