@@ -506,6 +506,7 @@ impl SyncPluginHandler<Configuration> for BadnessHandler {
             version: version.clone(),
             config_key: "badness".to_string(),
             supports_range_formatting: true,
+            skip_stable_format: false,
             help_url: "https://badness.dev".to_string(),
             config_schema_url: format!(
                 "https://github.com/jolars/dprint-plugin-badness/releases/download/v{version}/schema.json"
