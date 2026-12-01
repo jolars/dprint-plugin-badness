@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.1](https://github.com/jolars/dprint-plugin-badness/compare/v1.6.0...v1.6.1) (2026-12-01)
+
+### Bug Fixes
+
+- **deps:** upgrade `dprint-core` to 0.78.0 ([`77bb952`](https://github.com/jolars/dprint-plugin-badness/commit/77bb9524a2451342bc57ae31861b116a331a3660))
+
 ## [1.6.0](https://github.com/jolars/dprint-plugin-badness/compare/v1.5.0...v1.6.0) (2026-12-01)
 
 ### Features
