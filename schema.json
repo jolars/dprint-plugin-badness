@@ -133,7 +133,7 @@
           "const": "stable"
         },
         {
-          "description": "Wrap after each sentence (one sentence per line). Line width is ignored — a\nlong sentence stays on one line.",
+          "description": "Wrap after each sentence (one sentence per line). Line width is ignored - a\nlong sentence stays on one line.",
           "type": "string",
           "const": "sentence"
         },
@@ -150,7 +150,7 @@
       ]
     },
     "MathWrap": {
-      "description": "How a single-formula *display-math* body (`\\[…\\]`, `$$…$$`, a non-grid\n`equation`) is line-broken. Grid environments (`align`, `gather`, matrices)\nand inline `$…$` are unaffected.",
+      "description": "How a single-formula *display-math* body (`\\[...\\]`, `$$...$$`, a non-grid\n`equation`) is line-broken. Grid environments (`align`, `gather`, matrices)\nand inline `$...$` are unaffected.",
       "oneOf": [
         {
           "description": "Derive from the resolved [`WrapMode`]: [`WrapMode::Preserve`] gives\n[`MathWrap::Preserve`], every other wrap mode gives [`MathWrap::Break`].\nThe default.",
@@ -175,7 +175,7 @@
       ]
     },
     "LineEnding": {
-      "description": "The byte sequence the formatter's line breaks render as.\n\nThe layout engine always builds output with `\\n` (the printer is the sole\nauthority on *where* breaks go); this only selects how those breaks, and the\nones carried through from the source, are spelled in the final string. The\nconversion is document-wide — protected regions included, since a `verbatim`\nbody whose line terminators disagreed with the rest of the file would be a\nmixed-ending document (see the invariant note in\n`docs/src/development/architecture.md`, § *The formatter*).",
+      "description": "The line ending used in the formatted document.\n\nThe printer uses `\\n` internally. Final conversion applies to the whole\ndocument so verbatim text and formatted text have consistent line endings.",
       "oneOf": [
         {
           "description": "Keep what the source used: `\\r\\n` if the document's first line break is a\nCRLF, `\\n` otherwise. The default, so formatting never rewrites a file's\nline endings behind the author's back.",

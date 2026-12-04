@@ -16,9 +16,9 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "badness-formatter"
-version = "0.14.0"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "820445d0d35dfd005d10cef09abc01bbf53940cf8d2ed475e214f6fefbb4bf5d"
+checksum = "0ce7783be04439bed0bbe6dc39bd13d1188b48cb301b9d567075cda89f6b8fe7"
 dependencies = [
  "badness-parser",
  "rowan",
@@ -28,9 +28,9 @@ dependencies = [
 
 [[package]]
 name = "badness-parser"
-version = "0.14.0"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "942e286879e47c0b5cfdf6070f83fc8c9c1692730613b2d18daede60fbb34637"
+checksum = "f5afab571793baf94825d5800f595a812e3b8b9b07d89bd3decf3d9e8f73203d"
 dependencies = [
  "phf",
  "phf_codegen",
