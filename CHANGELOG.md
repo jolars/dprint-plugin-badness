@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.0](https://github.com/jolars/dprint-plugin-badness/compare/v1.6.1...v1.7.0) (2026-12-04)
+
+### Features
+
+- bump `badness-formatter` to 0.15.0 (#31) ([`d93da5e`](https://github.com/jolars/dprint-plugin-badness/commit/d93da5e8a4f8e00479ebc2403da5f7c4a5e7d18d))
+
 ## [1.6.1](https://github.com/jolars/dprint-plugin-badness/compare/v1.6.0...v1.6.1) (2026-12-01)
 
 ### Bug Fixes
