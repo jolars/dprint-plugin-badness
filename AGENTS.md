@@ -78,14 +78,12 @@ Everything lives in `src/lib.rs`:
   Those wire values are `badness.toml`'s kebab-case spellings (`single-line`),
   so the two config files agree on everything but the key casing. When the
   formatter grows an option, add the mirror here.
-- `parse_wrap` / `parse_math_wrap` / `parse_line_ending` — map a string onto the
-  formatter enum, pushing a `ConfigurationDiagnostic` on an unknown value. Each
-  runs twice: once in `resolve_config` purely to collect diagnostics, and again
-  in `build_style` to produce the real value. These are still hand-written (the
-  diagnostics enumerate the accepted values), but they can no longer drift from
-  the schema: `schema_tests::every_advertised_value_parses` feeds every value
-  the generated schema advertises through them, so a new upstream variant fails
-  the test instead of being silently rejected at format time.
+- `parse_wrap`, `parse_math_wrap`, `parse_item_indent`, and `parse_line_ending`
+  map strings to formatter enum values and report invalid values. The plugin
+  calls them in `resolve_config` for diagnostics and in `build_style` to resolve
+  the values. `parse_wrap` uses the formatter enum's serde spellings. Keep
+  `schema_tests::every_advertised_value_parses` passing when updating formatter
+  dependencies.
 - `validate_width` — mirrors `badness.toml`'s `1..=1000` bound on both widths.
 - `default_line_ending` — seeds `lineEnding` from dprint's global `newLineKind`.
   dprint has no equivalent of badness's `native`, and its `auto` means what

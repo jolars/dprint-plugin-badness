@@ -26,6 +26,7 @@ use dprint_core::plugins::{
     SyncPluginHandler,
 };
 use schemars::JsonSchema;
+use serde::de::value::{Error as DeserializeError, StrDeserializer};
 use serde::{Deserialize, Serialize};
 
 /// Extensions the plugin claims in dprint.
@@ -172,13 +173,13 @@ impl FileKind {
     /// loaded under an implicit `\makeatletter`, and `.dtx` runs the docstrip
     /// mode.
     fn lex_config(self) -> LexConfig {
-        LexConfig {
-            flavor: match self {
-                FileKind::Sty | FileKind::Cls | FileKind::CodeTex => LatexFlavor::Package,
-                _ => LatexFlavor::Document,
-            },
-            dtx: self == FileKind::Dtx,
-        }
+        let flavor = match self {
+            FileKind::Sty | FileKind::Cls | FileKind::CodeTex => LatexFlavor::Package,
+            _ => LatexFlavor::Document,
+        };
+        let mut config = LexConfig::from(flavor);
+        config.dtx = self == FileKind::Dtx;
+        config
     }
 
     /// The default [`WrapMode`] when `wrap` is unset: a package/class/docstrip
@@ -219,19 +220,14 @@ fn unknown_value(
 }
 
 fn parse_wrap(value: &str, diagnostics: &mut Vec<ConfigurationDiagnostic>) -> WrapMode {
-    match value.to_ascii_lowercase().as_str() {
-        "reflow" => WrapMode::Reflow,
-        "stable" => WrapMode::Stable,
-        "sentence" => WrapMode::Sentence,
-        "semantic" => WrapMode::Semantic,
-        "preserve" => WrapMode::Preserve,
-        other => {
-            unknown_value(
-                "wrap",
-                other,
-                "reflow, stable, sentence, semantic, preserve",
-                diagnostics,
-            );
+    let value = value.to_ascii_lowercase();
+    match WrapMode::deserialize(StrDeserializer::<DeserializeError>::new(&value)) {
+        Ok(wrap) => wrap,
+        Err(error) => {
+            diagnostics.push(ConfigurationDiagnostic {
+                property_name: "wrap".to_string(),
+                message: format!("{error}."),
+            });
             WrapMode::Reflow
         }
     }
@@ -305,19 +301,19 @@ fn validate_width(property_name: &str, value: u32, diagnostics: &mut Vec<Configu
 /// value if set, else the kind's own default — exactly as every call site in
 /// the badness CLI does it.
 fn build_style(cfg: &Configuration, kind: FileKind) -> FormatStyle {
+    let mut style = FormatStyle::default();
     // Diagnostics were already reported at resolve time; discard them here.
     let mut throwaway = Vec::new();
-    FormatStyle {
-        line_width: cfg.line_width as usize,
-        indent_width: cfg.indent_width as usize,
-        item_indent: parse_item_indent(&cfg.item_indent, &mut throwaway),
-        wrap: match &cfg.wrap {
-            Some(value) => parse_wrap(value, &mut throwaway),
-            None => kind.default_wrap(),
-        },
-        math_wrap: parse_math_wrap(&cfg.math_wrap, &mut throwaway),
-        line_ending: parse_line_ending(&cfg.line_ending, &mut throwaway),
-    }
+    style.line_width = cfg.line_width as usize;
+    style.indent_width = cfg.indent_width as usize;
+    style.item_indent = parse_item_indent(&cfg.item_indent, &mut throwaway);
+    style.wrap = match &cfg.wrap {
+        Some(value) => parse_wrap(value, &mut throwaway),
+        None => kind.default_wrap(),
+    };
+    style.math_wrap = parse_math_wrap(&cfg.math_wrap, &mut throwaway);
+    style.line_ending = parse_line_ending(&cfg.line_ending, &mut throwaway);
+    style
 }
 
 /// Expand a selection to whole top-level-block boundaries: the cover of every
@@ -1038,10 +1034,7 @@ mod schema_tests {
     }
 
     /// The whole point of borrowing the formatter's schemas: every value the
-    /// schema advertises has to be one the plugin can actually parse. When
-    /// badness grows a wrap mode, the regenerated schema gains a value the
-    /// matching `parse_*` does not know yet, and this fails — the schema and
-    /// the mapping cannot drift apart silently.
+    /// schema advertises has to be one the plugin can actually parse.
     #[test]
     fn every_advertised_value_parses() {
         let schema: serde_json::Value =
