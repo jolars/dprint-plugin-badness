@@ -79,9 +79,9 @@ checksum = "7704b5fdd17b18ae31c4c1da5a2e0305a2bf17b5249300a9ee9ed7b72114c636"
 
 [[package]]
 name = "dprint-core"
-version = "0.78.0"
+version = "0.80.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec9cb0adca1fc0d7e0184ddf4513bdfa5c672c82fcb9c89d0303b8010b5bba9c"
+checksum = "b50f56e7a64f1ccdcf11b32965e7edc98924d9aa80ea04e5abc57b66e5ce77dc"
 dependencies = [
  "bumpalo",
  "hashbrown 0.15.5",
