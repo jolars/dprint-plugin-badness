@@ -131,14 +131,6 @@ a different, unsandboxed, per-platform-binary product.) This is also why
 badness's own CI enforces, and why the local-package signature scope is
 unavailable here.
 
-## Bootstrapping (remove once the release is out)
-
-`Cargo.toml` depends on the sibling checkout by path, not on crates.io, because
-the published `badness-formatter` 0.2.0 has no `schema` feature — the plugin
-needs it to borrow the formatter's enum schemas. **This does not build in CI**;
-switch to `badness-formatter = { version = "0.3", features = ["schema"] }` once
-that release is out, and delete this section.
-
 ## Releasing
 
 Versioning is managed by [versionary](https://github.com/jolars/versionary)
@@ -151,7 +143,7 @@ the name the `plugins.dprint.dev` service resolves
 reports, its `update_url`, and its `config_schema_url` all come from
 `CARGO_PKG_VERSION`, so the crate version must match the release tag.
 
-`bump-badness-formatter.yml` watches crates.io daily and opens a releasable
-`feat:`/`fix:` PR when a new `badness-formatter` lands. Renovate excludes that
-crate from its updates. When the upstream config API changes, the CI build and
+Renovate opens standalone PRs for `badness-formatter` updates. Patches use
+`fix:` and minor or major updates use `feat:` so Versionary releases the plugin.
+When the upstream config API changes, the CI build and
 parity checks catch updates needed in `build_style` and the `parse_*` helpers.
