@@ -38,8 +38,9 @@ use serde::{Deserialize, Serialize};
 /// out from the file *name*.
 const FILE_EXTENSIONS: &[&str] = &["tex", "sty", "cls", "dtx", "ins", "bib"];
 
-/// Bounds `badness.toml` enforces on both widths (its `MIN_WIDTH`/`MAX_WIDTH`).
-const MIN_WIDTH: u32 = 1;
+// Keep these in sync with Badness's CLI, TOML, and editor settings.
+const MIN_LINE_WIDTH: u32 = 0;
+const MIN_INDENT_WIDTH: u32 = 1;
 const MAX_WIDTH: u32 = 1000;
 
 // The fallbacks used when neither the `badness` config block nor the matching
@@ -73,14 +74,16 @@ fn default_line_ending_value() -> String {
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Configuration {
-    /// Maximum line width the layout engine targets. Defaults to dprint's
-    /// global `lineWidth`, or 80 if unset.
+    /// Target line width. Set 0 to disable width-based wrapping. Defaults to
+    /// dprint's global `lineWidth`, or 80 if unset.
     #[serde(default = "default_line_width")]
+    #[schemars(range(min = MIN_LINE_WIDTH, max = MAX_WIDTH))]
     line_width: u32,
     /// Number of spaces per indentation level. Defaults to dprint's global
     /// `indentWidth`, or 2 if unset. badness always indents with spaces, so
     /// dprint's global `useTabs` has no effect.
     #[serde(default = "default_indent_width")]
+    #[schemars(range(min = MIN_INDENT_WIDTH, max = MAX_WIDTH))]
     indent_width: u32,
     /// How continuation lines in list items are indented from the `\item`
     /// column.
@@ -288,11 +291,16 @@ fn default_line_ending(global_config: &GlobalConfiguration) -> String {
 }
 
 /// Report a width outside the range `badness.toml` accepts.
-fn validate_width(property_name: &str, value: u32, diagnostics: &mut Vec<ConfigurationDiagnostic>) {
-    if !(MIN_WIDTH..=MAX_WIDTH).contains(&value) {
+fn validate_width(
+    property_name: &str,
+    value: u32,
+    min: u32,
+    diagnostics: &mut Vec<ConfigurationDiagnostic>,
+) {
+    if !(min..=MAX_WIDTH).contains(&value) {
         diagnostics.push(ConfigurationDiagnostic {
             property_name: property_name.to_string(),
-            message: format!("Expected a value between {MIN_WIDTH} and {MAX_WIDTH}, got {value}."),
+            message: format!("Expected a value between {min} and {MAX_WIDTH}, got {value}."),
         });
     }
 }
@@ -464,8 +472,13 @@ impl SyncPluginHandler<Configuration> for BadnessHandler {
             };
 
         // Re-run the parses purely to surface diagnostics for bad values.
-        validate_width("lineWidth", line_width, &mut diagnostics);
-        validate_width("indentWidth", indent_width, &mut diagnostics);
+        validate_width("lineWidth", line_width, MIN_LINE_WIDTH, &mut diagnostics);
+        validate_width(
+            "indentWidth",
+            indent_width,
+            MIN_INDENT_WIDTH,
+            &mut diagnostics,
+        );
         if let Some(value) = &wrap {
             let _ = parse_wrap(value, &mut diagnostics);
         }
@@ -877,14 +890,26 @@ mod tests {
     }
 
     #[test]
-    fn out_of_range_widths_report_a_diagnostic() {
-        let mut diagnostics = Vec::new();
-        validate_width("lineWidth", 0, &mut diagnostics);
-        validate_width("indentWidth", 1001, &mut diagnostics);
-        validate_width("lineWidth", 80, &mut diagnostics);
-        assert_eq!(diagnostics.len(), 2);
-        assert_eq!(diagnostics[0].property_name, "lineWidth");
-        assert_eq!(diagnostics[1].property_name, "indentWidth");
+    fn width_bounds_match_badness() {
+        let mut handler = BadnessHandler::new();
+        for (line_width, indent_width, expected) in [
+            (0, 1, vec![]),
+            (1000, 1000, vec![]),
+            (1001, 0, vec!["lineWidth", "indentWidth"]),
+            (80, 1001, vec!["indentWidth"]),
+        ] {
+            let config = ConfigKeyMap::from([
+                ("lineWidth".to_string(), line_width.into()),
+                ("indentWidth".to_string(), indent_width.into()),
+            ]);
+            let result = handler.resolve_config(config, &GlobalConfiguration::default());
+            let diagnostics: Vec<_> = result
+                .diagnostics
+                .iter()
+                .map(|diagnostic| diagnostic.property_name.as_str())
+                .collect();
+            assert_eq!(diagnostics, expected);
+        }
     }
 
     #[test]

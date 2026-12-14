@@ -84,7 +84,7 @@ Everything lives in `src/lib.rs`:
   the values. `parse_wrap` uses the formatter enum's serde spellings. Keep
   `schema_tests::every_advertised_value_parses` passing when updating formatter
   dependencies.
-- `validate_width` — mirrors `badness.toml`'s `1..=1000` bound on both widths.
+- `validate_width` — mirrors `badness.toml`'s `0..=1000` line width and `1..=1000` indent width.
 - `default_line_ending` — seeds `lineEnding` from dprint's global `newLineKind`.
   dprint has no equivalent of badness's `native`, and its `auto` means what
   badness's does, so an unset global falls back to `auto` either way.

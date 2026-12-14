@@ -5,17 +5,19 @@
   "type": "object",
   "properties": {
     "lineWidth": {
-      "description": "Maximum line width the layout engine targets. Defaults to dprint's\nglobal `lineWidth`, or 80 if unset.",
+      "description": "Target line width. Set 0 to disable width-based wrapping. Defaults to\ndprint's global `lineWidth`, or 80 if unset.",
       "type": "integer",
       "format": "uint32",
       "minimum": 0,
+      "maximum": 1000,
       "default": 80
     },
     "indentWidth": {
       "description": "Number of spaces per indentation level. Defaults to dprint's global\n`indentWidth`, or 2 if unset. badness always indents with spaces, so\ndprint's global `useTabs` has no effect.",
       "type": "integer",
       "format": "uint32",
-      "minimum": 0,
+      "minimum": 1,
+      "maximum": 1000,
       "default": 2
     },
     "itemIndent": {
@@ -203,17 +205,19 @@
       "type": "object",
       "properties": {
         "lineWidth": {
-          "description": "Maximum line width the layout engine targets. Defaults to dprint's\nglobal `lineWidth`, or 80 if unset.",
+          "description": "Target line width. Set 0 to disable width-based wrapping. Defaults to\ndprint's global `lineWidth`, or 80 if unset.",
           "type": "integer",
           "format": "uint32",
           "minimum": 0,
+          "maximum": 1000,
           "default": 80
         },
         "indentWidth": {
           "description": "Number of spaces per indentation level. Defaults to dprint's global\n`indentWidth`, or 2 if unset. badness always indents with spaces, so\ndprint's global `useTabs` has no effect.",
           "type": "integer",
           "format": "uint32",
-          "minimum": 0,
+          "minimum": 1,
+          "maximum": 1000,
           "default": 2
         },
         "itemIndent": {

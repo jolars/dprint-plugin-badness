@@ -42,7 +42,7 @@ agree.
 
 | Key                    | Values                                              | Default                   |
 | ---------------------- | --------------------------------------------------- | ------------------------- |
-| `lineWidth`            | integer, 1–1000                                     | dprint global, else `80`  |
+| `lineWidth`            | integer, 0–1000                                     | dprint global, else `80`  |
 | `indentWidth`          | integer, 1–1000                                     | dprint global, else `2`   |
 | `itemIndent`           | `hang`, `indent`, `none`                            | `hang`                    |
 | `wrap`                 | `reflow`, `stable`, `sentence`, `semantic`, `preserve` | per file kind (see below) |
@@ -50,6 +50,8 @@ agree.
 | `lineEnding`           | `auto`, `lf`, `crlf`, `native`                      | from global `newLineKind` |
 | `lang`                 | BCP-47 code (`en`, `de`, `pt-BR`, …)                | unset (English)           |
 | `noBreakAbbreviations` | object: language code (or `default`) → array        | `{}`                      |
+
+Set `lineWidth` to `0` to disable width-based wrapping.
 
 Leaving `wrap` unset is meaningful, not merely a default: each file kind then
 uses its own — `.tex` reflows, while `.sty`, `.cls`, `.dtx`, `.ins`, and
