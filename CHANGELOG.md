@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.1](https://github.com/jolars/dprint-plugin-badness/compare/v1.7.0...v1.7.1) (2026-12-14)
+
+### Bug Fixes
+
+- **config:** align width bounds with Badness ([`676d624`](https://github.com/jolars/dprint-plugin-badness/commit/676d624f9036d92cc6a05f474685298bd04b53db))
+
 ## [1.7.0](https://github.com/jolars/dprint-plugin-badness/compare/v1.6.1...v1.7.0) (2026-12-04)
 
 ### Features
