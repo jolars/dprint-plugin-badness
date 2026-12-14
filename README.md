@@ -17,13 +17,13 @@ Add the plugin with the dprint CLI:
 dprint config add jolars/badness
 ```
 
-This adds a versioned, checksummed entry under `plugins` in your `dprint.json`:
+This adds a versioned URL under `plugins` in your `dprint.json`:
 
 ```jsonc
 {
   "badness": {},
   "plugins": [
-    "https://plugins.dprint.dev/jolars/badness-x.x.x.wasm@<checksum>"
+    "https://plugins.dprint.dev/jolars/badness-v2.0.0.wasm"
   ]
 }
 ```
