@@ -45,12 +45,16 @@ helpers accept.
 
 Beyond the unit tests, correctness is enforced in CI
 (`.github/workflows/ci.yml`) by a **parity + idempotence smoke test**: it builds
-the wasm plugin, downloads the latest badness CLI release, formats the same
+the wasm plugin, downloads a Badness CLI release with the same formatter, formats the same
 samples through both, and `diff`s the outputs (they must be byte-identical), then
 re-runs `dprint fmt` to confirm stability. When changing config mapping, mirror
 this locally. **The plugin must stay byte-for-byte identical to the CLI for
 equivalent settings** — that is the only invariant that matters here, subject to
 the one documented exception below.
+
+When updating `badness-formatter`, update `BADNESS_CLI_TAG` in the CI workflow
+to a CLI release with that formatter version. Include the embedded formatter
+version in the release notes.
 
 The smoke-test samples must not depend on a local `.sty`: the CLI folds in
 signatures scanned from sibling `.sty`/`.cls` files (`disk_scope_signatures`),

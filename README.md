@@ -45,7 +45,7 @@ agree.
 | `lineWidth`            | integer, 0–1000                                     | dprint global, else `80`  |
 | `indentWidth`          | integer, 1–1000                                     | dprint global, else `2`   |
 | `itemIndent`           | `hang`, `indent`, `none`                            | `hang`                    |
-| `wrap`                 | `reflow`, `stable`, `sentence`, `semantic`, `preserve` | per file kind (see below) |
+| `wrap`                 | `reflow`, `stable`, `sentence`, `sentence-wrap`, `semantic`, `semantic-wrap`, `preserve` | per file kind (see below) |
 | `mathWrap`             | `auto`, `preserve`, `single-line`, `break`          | `auto`                    |
 | `lineEnding`           | `auto`, `lf`, `crlf`, `native`                      | from global `newLineKind` |
 | `lang`                 | BCP-47 code (`en`, `de`, `pt-BR`, …)                | unset (English)           |
@@ -53,19 +53,27 @@ agree.
 
 Set `lineWidth` to `0` to disable width-based wrapping.
 
+Starting with plugin 2.0, `semantic` keeps authored breaks and starts each
+sentence on a new line regardless of `lineWidth`. If you used `semantic` with
+a positive width in plugin 1.x, use `"wrap": "semantic-wrap"` to keep width-based
+wrapping. Use `sentence-wrap` to start each sentence on a new line and wrap it to
+the configured width.
+
 Leaving `wrap` unset is meaningful, not merely a default: each file kind then
 uses its own — `.tex` reflows, while `.sty`, `.cls`, `.dtx`, `.ins`, and
 `*.code.tex` are code and preserve authored line breaks. Setting `wrap` applies
 one mode to every kind.
 
 badness always indents with spaces, so dprint's global `useTabs` has no effect.
-`lang` and `noBreakAbbreviations` are read only by the `sentence` and `semantic`
-wrap modes. See [the badness docs](https://badness.dev/reference/configuration.html)
+`lang` and `noBreakAbbreviations` apply to `sentence`, `sentence-wrap`, `semantic`,
+and `semantic-wrap`. See [the badness docs](https://badness.dev/reference/configuration.html)
 for what each option does.
 
 ### Differences from the `badness` CLI
 
-Output is byte-for-byte identical to `badness format` for equivalent settings,
+Plugin 2.0 bundles `badness-formatter` 0.16.0, the version used by Badness 1.0.0.
+Output is byte-for-byte identical to `badness format` with the same formatter
+version and equivalent settings,
 with one exception: the CLI folds in command signatures scanned from the
 document's sibling `.sty`/`.cls` files, so a macro defined by a *local* package
 with a non-default arity may be laid out differently. dprint Wasm plugins have

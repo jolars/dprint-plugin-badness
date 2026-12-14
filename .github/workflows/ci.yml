@@ -12,6 +12,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # Update alongside the plugin's badness-formatter dependency.
+  BADNESS_CLI_TAG: v1.0.0
 
 jobs:
   build-and-smoke:
@@ -56,12 +58,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          # Only the bare `v*` stream carries binaries; the member-crate streams
-          # (`badness-formatter-v*`, …) publish to crates.io only.
-          TAG=$(gh release list --repo jolars/badness --limit 50 \
-            --json tagName --jq '[.[].tagName | select(test("^v[0-9]"))][0]')
-          echo "Using badness $TAG"
-          gh release download "$TAG" --repo jolars/badness \
+          gh release download "$BADNESS_CLI_TAG" --repo jolars/badness \
             --pattern 'badness-x86_64-unknown-linux-gnu.tar.gz'
           mkdir -p cli && tar -xzf badness-x86_64-unknown-linux-gnu.tar.gz -C cli
           find cli -type f -name badness -exec install -m755 {} "$RUNNER_TEMP/badness" \;
@@ -105,22 +102,36 @@ jobs:
             #1}
           SAMPLE
             printf 'crlf   doc.\r\n\r\nsecond   para.\r\n' > "$1/crlf.tex"
+            printf 'This sentence is long enough to wrap well before it ends. A second sentence follows.\n' > "$1/semantic.tex"
+            cp "$1/semantic.tex" "$1/semantic-wrap.tex"
           }
           write_samples plugin
           write_samples cli
 
           cat > plugin/dprint.json <<CONFIG
           {
-            "badness": {},
+            "badness": {
+              "overrides": [
+                { "files": "semantic.tex", "wrap": "semantic", "lineWidth": 40 },
+                { "files": "semantic-wrap.tex", "wrap": "semantic-wrap", "lineWidth": 40 }
+              ]
+            },
             "plugins": ["${GITHUB_WORKSPACE}/target/wasm32-unknown-unknown/release/dprint_plugin_badness.wasm"]
           }
           CONFIG
 
-          "$RUNNER_TEMP/badness" format cli/sample.tex cli/sample.bib cli/pkg.sty cli/crlf.tex
+          "$RUNNER_TEMP/badness" format cli/sample.tex cli/sample.bib cli/crlf.tex
+          "$RUNNER_TEMP/badness" format --wrap preserve cli/pkg.sty
+          "$RUNNER_TEMP/badness" format --wrap semantic --line-width 40 cli/semantic.tex
+          "$RUNNER_TEMP/badness" format --wrap semantic-wrap --line-width 40 cli/semantic-wrap.tex
           (cd plugin && dprint fmt)
 
           echo "::group::plugin vs CLI"
           diff -r --exclude=dprint.json plugin cli
+          if cmp -s plugin/semantic.tex plugin/semantic-wrap.tex; then
+            echo "Expected semantic-wrap to break an overlong sentence"
+            exit 1
+          fi
           echo "::endgroup::"
 
           echo "::group::idempotence"
@@ -131,7 +142,10 @@ jobs:
           # into protected regions.
           echo "::group::line endings"
           grep -q $'\r' plugin/crlf.tex
-          ! grep -q $'\r' plugin/sample.tex
+          if grep -q $'\r' plugin/sample.tex; then
+            echo "Expected sample.tex to keep its LF line endings"
+            exit 1
+          fi
           echo "::endgroup::"
 
   versionary:

@@ -12,9 +12,8 @@
     pkgs.dprint
     pkgs.dprint-plugins.dprint-plugin-toml
     # The `badness` CLI is deliberately not declared here: it is not in devenv's
-    # pinned nixpkgs. Run the parity check against whatever `badness` is on PATH,
-    # or against a local `cargo build --release` of the CLI. CI downloads the
-    # binary from the latest jolars/badness release instead.
+    # pinned nixpkgs. Run the parity check against the CLI release pinned in CI
+    # or a local build of that release.
   ];
 
   languages = {

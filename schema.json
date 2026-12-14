@@ -48,7 +48,7 @@
       "default": "auto"
     },
     "lang": {
-      "description": "Document language as a BCP-47-style code (`en`, `de`, `pt-BR`, …), used\nby the `sentence` and `semantic` wrap modes to pick the\nsentence-boundary abbreviation profile. Ignored by other wrap modes.",
+      "description": "Document language as a BCP-47-style code (`en`, `de`, `pt-BR`, …), used\nby the sentence and semantic wrap modes to pick the\nsentence-boundary abbreviation profile. Ignored by other wrap modes.",
       "type": [
         "string",
         "null"
@@ -56,7 +56,7 @@
       "default": null
     },
     "noBreakAbbreviations": {
-      "description": "Extra no-break abbreviations for the `sentence` and `semantic` wrap\nmodes, keyed by language code or the literal `default` bucket. An\nabbreviation listed here never ends a sentence.",
+      "description": "Extra no-break abbreviations for the sentence and semantic wrap\nmodes, keyed by language code or the literal `default` bucket. An\nabbreviation listed here never ends a sentence.",
       "type": "object",
       "additionalProperties": {
         "type": "array",
@@ -122,7 +122,7 @@
       ]
     },
     "WrapMode": {
-      "description": "How the formatter lays out line breaks inside a paragraph.\n\nThe sentence-boundary detection behind [`WrapMode::Sentence`] and\n[`WrapMode::Semantic`] is a per-language abbreviation profile\n(`formatter::sentence`); the language and any user no-break abbreviations are\nresolved from config into the [`SentenceOptions`](super::SentenceOptions)\nthreaded through the lowering.",
+      "description": "How the formatter lays out line breaks inside a paragraph.\n\nSentence-based modes detect boundaries using a per-language abbreviation profile\n(`formatter::sentence`); the language and any user no-break abbreviations are\nresolved from config into the [`SentenceOptions`](super::SentenceOptions)\nthreaded through the lowering.",
       "oneOf": [
         {
           "description": "Greedy fill: pack words up to `line_width`, breaking only where the next\nword would not fit. The default.",
@@ -135,14 +135,24 @@
           "const": "stable"
         },
         {
-          "description": "Wrap after each sentence (one sentence per line). Line width is ignored - a\nlong sentence stays on one line.",
+          "description": "Put each sentence on one line, regardless of `line_width`.",
           "type": "string",
           "const": "sentence"
         },
         {
-          "description": "Semantic line breaks (<https://sembr.org/>): keep the author's soft line\nbreaks, add a break after each sentence, and fill overlong lines to\n`line_width`. Clause boundaries survive only where the author placed a\nbreak (no comma/colon detection). A zero width disables width-based breaks.",
+          "description": "Start each sentence on a new line and wrap it to `line_width`.",
+          "type": "string",
+          "const": "sentence-wrap"
+        },
+        {
+          "description": "Keep authored soft breaks and add a break after each sentence\n(<https://sembr.org/>), regardless of `line_width`.",
           "type": "string",
           "const": "semantic"
+        },
+        {
+          "description": "Keep authored soft breaks and sentence breaks, then wrap overlong lines\nto `line_width`.",
+          "type": "string",
+          "const": "semantic-wrap"
         },
         {
           "description": "Leave paragraph line breaks exactly as authored (only collapse trailing\nwhitespace and blank-line runs, as before reflow existed).",
@@ -248,7 +258,7 @@
           "default": "auto"
         },
         "lang": {
-          "description": "Document language as a BCP-47-style code (`en`, `de`, `pt-BR`, …), used\nby the `sentence` and `semantic` wrap modes to pick the\nsentence-boundary abbreviation profile. Ignored by other wrap modes.",
+          "description": "Document language as a BCP-47-style code (`en`, `de`, `pt-BR`, …), used\nby the sentence and semantic wrap modes to pick the\nsentence-boundary abbreviation profile. Ignored by other wrap modes.",
           "type": [
             "string",
             "null"
@@ -256,7 +266,7 @@
           "default": null
         },
         "noBreakAbbreviations": {
-          "description": "Extra no-break abbreviations for the `sentence` and `semantic` wrap\nmodes, keyed by language code or the literal `default` bucket. An\nabbreviation listed here never ends a sentence.",
+          "description": "Extra no-break abbreviations for the sentence and semantic wrap\nmodes, keyed by language code or the literal `default` bucket. An\nabbreviation listed here never ends a sentence.",
           "type": "object",
           "additionalProperties": {
             "type": "array",

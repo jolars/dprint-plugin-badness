@@ -107,11 +107,11 @@ pub struct Configuration {
     #[schemars(with = "LineEnding")]
     line_ending: String,
     /// Document language as a BCP-47-style code (`en`, `de`, `pt-BR`, …), used
-    /// by the `sentence` and `semantic` wrap modes to pick the
+    /// by the sentence and semantic wrap modes to pick the
     /// sentence-boundary abbreviation profile. Ignored by other wrap modes.
     #[serde(default)]
     lang: Option<String>,
-    /// Extra no-break abbreviations for the `sentence` and `semantic` wrap
+    /// Extra no-break abbreviations for the sentence and semantic wrap
     /// modes, keyed by language code or the literal `default` bucket. An
     /// abbreviation listed here never ends a sentence.
     #[serde(default)]
@@ -376,10 +376,10 @@ fn format_text_range(
     }
 
     let parsed = parse_with_flavor(text, kind.lex_config());
-    if !parsed.errors.is_empty() {
+    if !parsed.errors().is_empty() {
         return Err(FormatError::new(format!(
             "input contains {} parser diagnostic(s); the formatter only supports parseable input",
-            parsed.errors.len()
+            parsed.errors().len()
         )));
     }
     let root = parsed.syntax();
